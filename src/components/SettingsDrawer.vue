@@ -70,7 +70,7 @@ const show = defineModel('show', { type: Boolean, default: false })
 
 const { settings, save, reset } = useRbSettings()
 const remote = computed(() => settings.dataMode === 'remote')
-const { message } = useMessage()
+const message = useMessage()
 
 function onSave () {
   save()

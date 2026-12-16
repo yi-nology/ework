@@ -63,7 +63,7 @@ import { useUiState } from '@/composables/useUiState'
 const { categories, totalCount, hitCount, keyword, setKeyword, releaseMeta, load, loading } = useNavData()
 const { settings } = useRbSettings()
 const { toggleSider } = useUiState()
-const { message } = useMessage()
+const message = useMessage()
 
 const inputRef = ref(null)
 const isRemote = computed(() => settings.dataMode === 'remote')
@@ -107,6 +107,9 @@ function onKeydown (e) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     inputRef.value?.focus()
+  } else if (e.key === 'Escape' && keyword.value) {
+    e.preventDefault()
+    setKeyword('')
   }
 }
 onMounted(() => window.addEventListener('keydown', onKeydown))

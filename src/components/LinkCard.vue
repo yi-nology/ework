@@ -38,7 +38,7 @@
         </div>
       </div>
       <p v-if="item.type || item.isPerm" class="tags">
-        <span class="type-chip">{{ item.type || 'link' }}</span>
+        <span class="type-chip">{{ typeLabel }}</span>
         <span v-if="item.isPerm" class="type-chip perm">私有</span>
       </p>
       <div class="actions">
@@ -66,7 +66,19 @@ const props = defineProps({
 })
 
 const { addFavorite, addUsed, removeItem } = useFavorites()
-const { message } = useMessage()
+const message = useMessage()
+const TYPE_LABELS = {
+  web_link: '网页链接',
+  text: '文本',
+  textarea: '多行文本',
+  richtext: '富文本',
+  image: '图片',
+  file: '文件',
+  object: '对象',
+  keyvalue: '键值对',
+  color: '色彩'
+}
+const typeLabel = computed(() => TYPE_LABELS[props.item.type] || props.item.type || 'link')
 
 // 图标只使用虹桥下发的 icon_url；加载失败统一回退首字头像，避免内网站点出现破图。
 const iconFailed = ref(false)

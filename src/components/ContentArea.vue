@@ -22,7 +22,7 @@
 
     <n-result
       v-else-if="keyword && hitCount === 0"
-      status="search"
+      status="info"
       title="没有找到相关站点"
       :description="'换个关键词试试：' + keyword"
     >
@@ -38,23 +38,25 @@
     />
 
     <template v-else>
-      <CategoryCard
-        v-if="favoriteList.length"
-        title="我的收藏"
-        :count="favoriteList.length"
-        :items="favoriteList"
-        :cat-index="-1"
-        color-override="#C97D5D"
-        deletable
-      />
-      <CategoryCard
-        v-if="usedList.length"
-        title="常用网址"
-        :count="usedList.length"
-        :items="usedList"
-        :cat-index="-2"
-        deletable
-      />
+      <template v-if="!keyword">
+        <CategoryCard
+          v-if="favoriteList.length"
+          title="我的收藏"
+          :count="favoriteList.length"
+          :items="favoriteList"
+          :cat-index="-1"
+          color-override="#C97D5D"
+          deletable
+        />
+        <CategoryCard
+          v-if="usedList.length"
+          title="常用网址"
+          :count="usedList.length"
+          :items="usedList"
+          :cat-index="-2"
+          deletable
+        />
+      </template>
       <CategoryCard
         v-for="(cat, index) in filtered"
         :key="cat.name"
