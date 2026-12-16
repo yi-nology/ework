@@ -12,6 +12,7 @@ function createService () {
 function configToNavItem (c) {
   const nav = {
     name: c.name || c.alias || '',
+    alias: c.alias || '',
     link: '',
     desc: c.remark || c.description || '',
     remark: c.remark || '',

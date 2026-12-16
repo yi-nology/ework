@@ -62,14 +62,15 @@ export const filtered = computed(() => {
       .map(c => ({ ...c, nav: c.nav.filter(it => !it.isPerm) }))
       .filter(c => c.nav.length > 0)
   }
-  const kw = keyword.value.trim().toLowerCase()
-  if (!kw) return list
+  const terms = keyword.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  if (!terms.length) return list
   return list
     .map(c => ({
       ...c,
-      nav: c.nav.filter(it =>
-        ((it.name || '') + '|' + (it.link || '') + '|' + (it.desc || '') + '|' + (it.remark || '') + '|' + (it.description || '') + '|' + (it.username || '')).toLowerCase().includes(kw)
-      )
+      nav: c.nav.filter(it => {
+        const hay = ((it.name || '') + '|' + (it.alias || '') + '|' + (it.link || '') + '|' + (it.desc || '') + '|' + (it.remark || '') + '|' + (it.description || '') + '|' + (it.username || '')).toLowerCase()
+        return terms.every(t => hay.includes(t))
+      })
     }))
     .filter(c => c.nav.length > 0)
 })

@@ -18,6 +18,36 @@ function getJSONCookie (key) {
   }
 }
 
+function readLocalJSON (key) {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return null
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
+function writeLocalJSON (key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // 存储不可用时静默忽略，避免影响页面使用
+  }
+}
+
+function readLocalValue (key) {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+
+function writeLocalValue (key, value) {
+  try { localStorage.setItem(key, value) } catch {}
+}
+
+function removeLocalValue (key) {
+  try { localStorage.removeItem(key) } catch {}
+}
+
 function insertArray (arr, val, compare, maxLen) {
   const index = arr.findIndex(compare)
   if (index === 0) {
@@ -36,49 +66,63 @@ function deleteFromArray (arr, compare) {
   if (index > -1) arr.splice(index, 1)
 }
 
+function loadListWithMigration (key) {
+  const local = readLocalJSON(key)
+  if (Array.isArray(local)) return local
+  const legacy = getJSONCookie(key)
+  if (Array.isArray(legacy)) {
+    writeLocalJSON(key, legacy)
+    Cookies.remove(key)
+    return legacy
+  }
+  return []
+}
+
 export function loadFavorite () {
-  return getJSONCookie(FAVORITE_KEY) || []
+  return loadListWithMigration(FAVORITE_KEY)
 }
 
 export function saveFavorite (url) {
   const urls = loadFavorite()
   insertArray(urls, url, item => item.link === url.link, FAVORITE_MAX_LEN)
-  Cookies.set(FAVORITE_KEY, urls)
+  writeLocalJSON(FAVORITE_KEY, urls)
   return urls
 }
 
 export function deleteFavorite (url) {
   const urls = loadFavorite()
   deleteFromArray(urls, item => item.link === url.link)
-  Cookies.set(FAVORITE_KEY, urls)
+  writeLocalJSON(FAVORITE_KEY, urls)
   return urls
 }
 
 export function removeFavorite () {
+  removeLocalValue(FAVORITE_KEY)
   Cookies.remove(FAVORITE_KEY)
   return []
 }
 
 export function loadUsed () {
-  return getJSONCookie(USED_KEY) || []
+  return loadListWithMigration(USED_KEY)
 }
 
 export function saveUsed (url) {
   url.num = 1
   const urls = loadUsed()
   insertArray(urls, url, item => item.link === url.link, USED_MAX_LEN)
-  Cookies.set(USED_KEY, urls)
+  writeLocalJSON(USED_KEY, urls)
   return urls
 }
 
 export function deleteUsed (url) {
   const urls = loadUsed()
   deleteFromArray(urls, item => item.link === url.link)
-  Cookies.set(USED_KEY, urls)
+  writeLocalJSON(USED_KEY, urls)
   return urls
 }
 
 export function removeUsed () {
+  removeLocalValue(USED_KEY)
   Cookies.remove(USED_KEY)
   return []
 }
@@ -134,9 +178,22 @@ export function removeRbSettings () {
 
 // ------- 主题 -------
 export function loadTheme () {
-  return Cookies.get(THEME_KEY) === 'dark' ? 'dark' : 'light'
+  const local = readLocalValue(THEME_KEY)
+  if (local === 'dark' || local === 'light') return local
+  const legacy = Cookies.get(THEME_KEY)
+  if (legacy === 'dark' || legacy === 'light') {
+    writeLocalValue(THEME_KEY, legacy)
+    Cookies.remove(THEME_KEY)
+    return legacy
+  }
+  // 没有手动选择时跟随系统主题
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
+  } catch {}
+  return 'light'
 }
 
 export function saveTheme (mode) {
-  Cookies.set(THEME_KEY, mode, { expires: 365 })
+  writeLocalValue(THEME_KEY, mode)
+  Cookies.remove(THEME_KEY)
 }

@@ -103,14 +103,42 @@ function onRefresh () {
   load().then(() => message.success('数据已刷新'))
 }
 
-// Ctrl/Command+K 聚焦搜索
+function focusCardByDelta (delta) {
+  const links = Array.from(document.querySelectorAll('main.scroll-area a.link-card'))
+  if (!links.length) return
+  const active = document.activeElement
+  let idx = links.indexOf(active)
+  if (idx === -1) idx = delta < 0 ? links.length - 1 : 0
+  else idx = Math.min(links.length - 1, Math.max(0, idx + delta))
+  links[idx].focus({ preventScroll: true })
+  links[idx].scrollIntoView({ block: 'nearest' })
+}
+
+// Ctrl/Command+K 聚焦搜索；上下键在搜索结果卡片间移动
 function onKeydown (e) {
+  const active = document.activeElement
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     inputRef.value?.focus()
-  } else if (e.key === 'Escape' && keyword.value) {
-    e.preventDefault()
-    setKeyword('')
+    return
+  }
+  if (e.key === 'Escape') {
+    if (keyword.value) {
+      e.preventDefault()
+      setKeyword('')
+    } else if (active && active.classList && active.classList.contains('link-card')) {
+      e.preventDefault()
+      inputRef.value?.focus()
+    }
+    return
+  }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const inSearch = active && active.closest && active.closest('.search')
+    const onCard = active && active.classList && active.classList.contains('link-card')
+    if (inSearch || onCard) {
+      e.preventDefault()
+      focusCardByDelta(e.key === 'ArrowDown' ? 1 : -1)
+    }
   }
 }
 onMounted(() => window.addEventListener('keydown', onKeydown))

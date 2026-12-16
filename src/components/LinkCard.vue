@@ -105,6 +105,10 @@ function onOpen () {
   box-shadow: 0 6px 16px rgba(201, 123, 93, 0.18);
   transform: translateY(-1px);
 }
+.link-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .avatar {
   width: 38px;
   height: 38px;
