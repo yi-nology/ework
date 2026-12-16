@@ -8,15 +8,19 @@
     </div>
 
     <nav class="menu">
-      <p class="group-title">个人</p>
-      <a class="menu-item" :class="{ active: activeSection === '我的收藏' }" @click="jump('我的收藏')">
-        <n-icon size="16" :component="HeartOutline" />
-        <span class="menu-label">我的收藏</span>
-      </a>
-      <a class="menu-item" :class="{ active: activeSection === '常用网址' }" @click="jump('常用网址')">
-        <n-icon size="16" :component="TimeOutline" />
-        <span class="menu-label">常用网址</span>
-      </a>
+      <template v-if="favoriteList.length || usedList.length">
+        <p class="group-title">个人</p>
+        <a v-if="favoriteList.length" class="menu-item" :class="{ active: activeSection === '我的收藏' }" @click="jump('我的收藏')">
+          <n-icon size="16" :component="HeartOutline" />
+          <span class="menu-label">我的收藏</span>
+          <span class="count">{{ favoriteList.length }}</span>
+        </a>
+        <a v-if="usedList.length" class="menu-item" :class="{ active: activeSection === '常用网址' }" @click="jump('常用网址')">
+          <n-icon size="16" :component="TimeOutline" />
+          <span class="menu-label">常用网址</span>
+          <span class="count">{{ usedList.length }}</span>
+        </a>
+      </template>
 
       <p v-if="categories.length" class="group-title">团队分类</p>
       <a
@@ -40,7 +44,7 @@
       <a v-if="enableRb" class="settings-entry" @click="showSettings = true">
         <n-icon size="16" :component="SettingsOutline" />
         <span class="menu-label">配置中心</span>
-        <span class="mode-tag">{{ settings.dataMode }}</span>
+        <span class="mode-tag">{{ settings.dataMode === 'remote' ? '已连接' : '本地' }}</span>
       </a>
       <SettingsDrawer v-if="enableRb" v-model:show="showSettings" />
     </div>
@@ -59,11 +63,13 @@ import { colorForIndex } from '@/common/palette'
 import { useNavData } from '@/composables/useNavData'
 import { useTheme } from '@/composables/useTheme'
 import { useRbSettings } from '@/composables/useRbSettings'
+import { useFavorites } from '@/composables/useFavorites'
 
 const enableRb = import.meta.env.VITE_ENABLE_RB !== 'false'
 import { useUiState } from '@/composables/useUiState'
 
 const { categories, activeSection } = useNavData()
+const { favoriteList, usedList } = useFavorites()
 const { settings } = useRbSettings()
 const { mode, toggle } = useTheme()
 const { siderCollapsed: collapsed } = useUiState()

@@ -68,7 +68,7 @@ export const filtered = computed(() => {
     .map(c => ({
       ...c,
       nav: c.nav.filter(it =>
-        ((it.name || '') + '|' + (it.link || '') + '|' + (it.desc || '')).toLowerCase().includes(kw)
+        ((it.name || '') + '|' + (it.link || '') + '|' + (it.desc || '') + '|' + (it.remark || '') + '|' + (it.description || '') + '|' + (it.username || '')).toLowerCase().includes(kw)
       )
     }))
     .filter(c => c.nav.length > 0)

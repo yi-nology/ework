@@ -14,9 +14,13 @@ function configToNavItem (c) {
     name: c.name || c.alias || '',
     link: '',
     desc: c.remark || c.description || '',
+    remark: c.remark || '',
+    description: c.description || '',
     icon: '',
     type: c.type || '',
     isPerm: !!c.is_perm,
+    username: '',
+    password: '',
     sortOrder: 0
   }
 
@@ -34,6 +38,8 @@ function configToNavItem (c) {
     nav.icon = content.icon || content.icon_url || content.favicon || ''
     nav.desc = content.desc || content.description || nav.desc
     if (!nav.name && content.name) nav.name = content.name
+    nav.username = content.username || content.account || ''
+    nav.password = content.password || ''
     nav.sortOrder = content.sort_order || content.sortOrder || 0
   } else if (c.type === 'text' && typeof c.content === 'string') {
     nav.link = c.content

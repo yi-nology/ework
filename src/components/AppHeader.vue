@@ -6,7 +6,12 @@
       </n-button>
       <span class="greeting">{{ greeting }}，今天也要加油呀</span>
       <span v-if="totalCount" class="stats-chip">{{ categories.length }} 个分类 · {{ totalCount }} 个站点</span>
-      <span v-if="isRemote" class="mode-chip">{{ settings.environment }}</span>
+      <n-tooltip v-if="isRemote && envLabel" trigger="hover">
+        <template #trigger>
+          <span class="mode-chip">{{ envLabel }}</span>
+        </template>
+        当前配置环境：{{ settings.environment }}
+      </n-tooltip>
     </div>
 
     <div class="right">
@@ -16,11 +21,11 @@
       <n-tooltip v-if="releaseMeta && releaseMeta.activatedAt" trigger="hover">
         <template #trigger>
           <span class="meta-chip">
-            快照 {{ versionLabel }} · {{ relTime(releaseMeta.activatedAt) }}
+            已同步 · {{ relTime(releaseMeta.activatedAt) }}
           </span>
         </template>
-        数据快照元数据（来自 Rainbow Bridge release）
-        <br />激活时间: {{ releaseMeta.activatedAt }}
+        配置快照：{{ versionLabel }}
+        <br />生效时间: {{ releaseMeta.activatedAt }}
         <br />渠道数: {{ releaseMeta.pipelines }} · 快照数: {{ releaseMeta.snapshots }}
         <br />环境: {{ releaseMeta.environmentName || settings.environment }}
       </n-tooltip>
@@ -30,7 +35,7 @@
             <template #icon><n-icon :component="RefreshOutline" /></template>
           </n-button>
         </template>
-        重新拉取数据（每 5 分钟自动静默刷新）
+        重新拉取配置数据（每 5 分钟自动静默刷新）
       </n-tooltip>
       <n-input
         ref="inputRef"
@@ -38,7 +43,7 @@
         class="search"
         round
         clearable
-        placeholder="搜索名称 / 链接 / 描述…"
+        placeholder="搜索站点、描述或账号…"
         @update:value="setKeyword"
       >
         <template #prefix><n-icon :component="SearchOutline" class="search-icon" /></template>
@@ -62,6 +67,7 @@ const { message } = useMessage()
 
 const inputRef = ref(null)
 const isRemote = computed(() => settings.dataMode === 'remote')
+const envLabel = computed(() => releaseMeta.value?.environmentName || settings.environment || '')
 
 const greeting = computed(() => {
   const h = new Date().getHours()

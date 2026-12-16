@@ -37,8 +37,8 @@ defineProps({
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 20px 24px 24px;
-  margin-bottom: 20px;
+  padding: 18px 22px 22px;
+  margin-bottom: 18px;
   box-shadow: var(--shadow-card);
 }
 .card-head {
@@ -53,7 +53,6 @@ defineProps({
   gap: 8px;
   font-size: 15px;
   font-weight: 600;
-  font-weight: 600;
   color: var(--text);
 }
 .dot {
@@ -64,14 +63,14 @@ defineProps({
 }
 .count-pill {
   font-size: 12px;
-  color: var(--text-3);
+  color: var(--text-2);
   background: var(--bg-soft);
   padding: 2px 10px;
   border-radius: 999px;
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;
 }
 @media (max-width: 768px) {
