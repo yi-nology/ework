@@ -1,6 +1,10 @@
 <template>
   <div class="link-details">
     <p class="url" :title="item.link">{{ item.link }}</p>
+    <p v-if="health" class="health-line" :class="health.ok ? 'ok' : 'down'">
+      <span class="health-dot" :class="health.ok ? 'ok' : 'down'"></span>
+      {{ health.ok ? '站点在线' : '站点异常' }} · {{ health.ms }}ms<span v-if="health.status"> · HTTP {{ health.status }}</span><span v-else-if="health.error"> · {{ shortError }}</span>
+    </p>
     <p v-if="item.name" class="full-name">{{ item.name }}</p>
     <div v-if="item.remark || (item.description && item.description !== item.remark)" class="detail-block">
       <p v-if="item.remark" class="detail-line">{{ item.remark }}</p>
@@ -42,6 +46,7 @@
 import { computed, ref, watch } from 'vue'
 import { NButton, useMessage } from 'naive-ui'
 import { useFavorites } from '@/composables/useFavorites'
+import { useSiteHealth } from '@/composables/useSiteHealth'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -50,6 +55,7 @@ const props = defineProps({
 })
 
 const { addFavorite, removeItem } = useFavorites()
+const { healthMap } = useSiteHealth()
 const message = useMessage()
 const pwdVisible = ref(false)
 const tokenVisible = ref(false)
@@ -65,6 +71,11 @@ const TYPE_LABELS = {
   color: '色彩'
 }
 const hasCredential = computed(() => !!(props.item.username || props.item.password || props.item.token))
+const health = computed(() => props.item.alias ? healthMap.value[props.item.alias] : null)
+const shortError = computed(() => {
+  const msg = health.value?.error || ''
+  return msg.length > 64 ? msg.slice(0, 64) + '…' : msg
+})
 const typeLabel = computed(() => TYPE_LABELS[props.item.type] || props.item.type || 'link')
 
 watch(
@@ -122,6 +133,19 @@ function del () {
   word-break: break-all;
   margin: 0;
 }
+.health-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.health-line.ok { color: #2f8f5b; }
+.health-line.down { color: #c0392b; }
+.health-line .health-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.health-line .health-dot.ok { background: #3fa66b; }
+.health-line .health-dot.down { background: #d9534f; }
 .full-name {
   font-size: 13px;
   font-weight: 600;

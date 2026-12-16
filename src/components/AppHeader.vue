@@ -60,6 +60,7 @@ import { SearchOutline, MenuOutline, RefreshOutline } from '@vicons/ionicons5'
 import { useNavData } from '@/composables/useNavData'
 import { useRbSettings } from '@/composables/useRbSettings'
 import { useUiState } from '@/composables/useUiState'
+import { loadSiteHealth } from '@/composables/useSiteHealth'
 
 const { categories, totalCount, hitCount, keyword, setKeyword, releaseMeta, load, loading } = useNavData()
 const { settings } = useRbSettings()
@@ -100,7 +101,7 @@ const relTime = (iso) => {
 }
 
 function onRefresh () {
-  load().then(() => message.success('数据已刷新'))
+  Promise.all([load(), loadSiteHealth()]).then(() => message.success('数据已刷新'))
 }
 
 function focusCardByDelta (delta) {

@@ -3,6 +3,7 @@ node_modules
 dist
 web/node_modules
 web/dist
+.build
 
 # local env files
 .env.local

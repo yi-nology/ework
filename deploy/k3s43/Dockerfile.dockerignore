@@ -1,0 +1,9 @@
+*
+!dist/
+!dist/**
+!docker-entrypoint.sh
+!deploy/
+!deploy/k3s43/
+!deploy/k3s43/nginx.conf
+!.build/
+!.build/linkchecker

@@ -10,6 +10,7 @@
           <span class="meta">
             <span class="name-row">
               <span class="name" v-html="highlightText(item.name)"></span>
+              <span v-if="health" class="health-dot" :class="health.ok ? 'ok' : 'down'" :title="healthTitle" :aria-label="health.ok ? '站点在线' : '站点异常'"></span>
               <n-icon v-if="item.isPerm" class="perm-lock" :component="LockClosedOutline" />
               <n-icon v-if="hasCredential" class="cred-lock" :component="KeyOutline" />
             </span>
@@ -41,6 +42,7 @@ import { NIcon, NPopover } from 'naive-ui'
 import { OpenOutline, LockClosedOutline, KeyOutline } from '@vicons/ionicons5'
 import LinkDetails from './LinkDetails.vue'
 import { useFavorites } from '@/composables/useFavorites'
+import { useSiteHealth } from '@/composables/useSiteHealth'
 import { badgeForIndex } from '@/common/palette'
 import { highlightText } from '@/common/highlight'
 
@@ -51,10 +53,17 @@ const props = defineProps({
 })
 
 const { addUsed } = useFavorites()
+const { healthMap } = useSiteHealth()
 
 // 图标只使用虹桥下发的 icon_url；加载失败统一回退首字头像，避免内网站点出现破图。
 const iconFailed = ref(false)
 const detailsOpen = ref(false)
+const health = computed(() => props.item.alias ? healthMap.value[props.item.alias] : null)
+const healthTitle = computed(() => {
+  if (!health.value) return ''
+  if (health.value.ok) return '站点在线 · ' + health.value.ms + 'ms' + (health.value.status ? ' · HTTP ' + health.value.status : '')
+  return '站点异常 · ' + (health.value.error || ('HTTP ' + (health.value.status || '')))
+})
 
 const currentIcon = computed(() => iconFailed.value ? '' : (props.item.icon || ''))
 const hasCredential = computed(() => !!(props.item.username || props.item.password || props.item.token))
@@ -161,6 +170,15 @@ function onOpen () {
   flex-shrink: 0;
   margin-top: 2px;
 }
+.health-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+.health-dot.ok { background: #3fa66b; }
+.health-dot.down { background: #d9534f; }
 .desc {
   font-size: 12px;
   color: var(--text-2);

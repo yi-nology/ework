@@ -70,15 +70,21 @@
 </template>
 
 <script setup>
+import { onMounted, onUnmounted } from 'vue'
 import { NButton, NEmpty, NResult, NSkeleton } from 'naive-ui'
 import CategoryCard from './CategoryCard.vue'
 import { useNavData } from '@/composables/useNavData'
 import { useFavorites } from '@/composables/useFavorites'
+import { loadSiteHealth } from '@/composables/useSiteHealth'
 
 const { filtered, keyword, hitCount, totalCount, loading, error, load, setKeyword } = useNavData()
 const { favoriteList, usedList } = useFavorites()
 
 load()
+loadSiteHealth()
+let healthTimer = null
+onMounted(() => { healthTimer = setInterval(loadSiteHealth, 60000) })
+onUnmounted(() => { if (healthTimer) clearInterval(healthTimer) })
 </script>
 
 <style scoped>
