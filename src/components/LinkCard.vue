@@ -57,7 +57,7 @@ const iconFailed = ref(false)
 const detailsOpen = ref(false)
 
 const currentIcon = computed(() => iconFailed.value ? '' : (props.item.icon || ''))
-const hasCredential = computed(() => !!(props.item.username || props.item.password))
+const hasCredential = computed(() => !!(props.item.username || props.item.password || props.item.token))
 
 function onIconError () {
   iconFailed.value = true

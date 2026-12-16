@@ -21,6 +21,7 @@ function configToNavItem (c) {
     isPerm: !!c.is_perm,
     username: '',
     password: '',
+    token: '',
     sortOrder: 0
   }
 
@@ -40,6 +41,7 @@ function configToNavItem (c) {
     if (!nav.name && content.name) nav.name = content.name
     nav.username = content.username || content.account || ''
     nav.password = content.password || ''
+    nav.token = content.token || ''
     nav.sortOrder = content.sort_order || content.sortOrder || 0
   } else if (c.type === 'text' && typeof c.content === 'string') {
     nav.link = c.content

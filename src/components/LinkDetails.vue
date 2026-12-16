@@ -18,6 +18,12 @@
         <n-button size="tiny" quaternary @click="pwdVisible = !pwdVisible">{{ pwdVisible ? '隐藏' : '显示' }}</n-button>
         <n-button size="tiny" quaternary @click="copyText(item.password, '密码已复制')">复制</n-button>
       </div>
+      <div v-if="item.token" class="cred-row">
+        <span class="cred-label">令牌</span>
+        <code class="cred-value">{{ tokenVisible ? item.token : '••••••••' }}</code>
+        <n-button size="tiny" quaternary @click="tokenVisible = !tokenVisible">{{ tokenVisible ? '隐藏' : '显示' }}</n-button>
+        <n-button size="tiny" quaternary @click="copyText(item.token, '令牌已复制')">复制</n-button>
+      </div>
     </div>
     <p v-if="item.type || item.isPerm" class="tags">
       <span class="type-chip">{{ typeLabel }}</span>
@@ -46,6 +52,7 @@ const props = defineProps({
 const { addFavorite, removeItem } = useFavorites()
 const message = useMessage()
 const pwdVisible = ref(false)
+const tokenVisible = ref(false)
 const TYPE_LABELS = {
   web_link: '网页链接',
   text: '文本',
@@ -57,12 +64,12 @@ const TYPE_LABELS = {
   keyvalue: '键值对',
   color: '色彩'
 }
-const hasCredential = computed(() => !!(props.item.username || props.item.password))
+const hasCredential = computed(() => !!(props.item.username || props.item.password || props.item.token))
 const typeLabel = computed(() => TYPE_LABELS[props.item.type] || props.item.type || 'link')
 
 watch(
-  () => [props.item.link, props.item.username, props.item.password],
-  () => { pwdVisible.value = false }
+  () => [props.item.link, props.item.username, props.item.password, props.item.token],
+  () => { pwdVisible.value = false; tokenVisible.value = false }
 )
 
 async function copyText (text, okMsg) {
