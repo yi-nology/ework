@@ -75,6 +75,8 @@ defineProps({
 }
 @media (max-width: 768px) {
   .category-card { padding: 16px; border-radius: 14px; }
+}
+@media (max-width: 600px) {
   .grid { grid-template-columns: 1fr; }
 }
 </style>

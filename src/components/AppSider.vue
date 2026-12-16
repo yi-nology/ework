@@ -1,10 +1,11 @@
 <template>
   <aside class="sider" :class="{ collapsed }">
     <div class="logo">
-      <a href="#/" class="logo-link">
+      <a href="#/" class="logo-link" @click="closeSider">
         <img src="/logo.png" alt="ework" />
         <span class="logo-text">Work</span>
       </a>
+      <button v-if="!collapsed" type="button" class="sider-close" aria-label="关闭导航" @click="closeSider">×</button>
     </div>
 
     <nav class="menu">
@@ -49,6 +50,7 @@
       <SettingsDrawer v-if="enableRb" v-model:show="showSettings" />
     </div>
   </aside>
+  <div v-if="!collapsed" class="sider-backdrop" aria-hidden="true" @click="closeSider"></div>
 </template>
 
 <script setup>
@@ -75,6 +77,10 @@ const { mode, toggle } = useTheme()
 const { siderCollapsed: collapsed } = useUiState()
 const showSettings = ref(false)
 
+function closeSider () {
+  if (window.innerWidth <= 768) collapsed.value = true
+}
+
 function jump (title) {
   if (window.innerWidth <= 768) collapsed.value = true
   const target = document.getElementById(title)
@@ -95,7 +101,9 @@ function jump (title) {
   transition: width 0.2s ease, background 0.25s ease;
 }
 .sider.collapsed { width: 64px; }
-.logo { padding: 18px 20px 14px; }
+.logo { padding: 18px 20px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sider-close { display: none; }
+.sider-backdrop { display: none; }
 .logo-link { display: flex; align-items: center; gap: 10px; }
 .logo img { height: 30px; width: auto; }
 .logo-text { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 0.02em; }
@@ -162,5 +170,15 @@ function jump (title) {
     box-shadow: var(--shadow-float);
   }
   .sider.collapsed { width: 0; padding: 0; overflow: hidden; }
+  .sider-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 45;
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .sider-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border: none; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1); color: #fff;
+    font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0;
+  }
 }
 </style>

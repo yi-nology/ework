@@ -4,6 +4,7 @@
       <n-button quaternary circle size="small" class="mobile-menu-btn" @click="toggleSider">
         <template #icon><n-icon :component="MenuOutline" /></template>
       </n-button>
+      <span class="mobile-brand">EWork</span>
       <span class="greeting">{{ greeting }}，今天也要加油呀</span>
       <span v-if="totalCount" class="stats-chip">{{ categories.length }} 个分类 · {{ totalCount }} 个站点</span>
       <n-tooltip v-if="isRemote && envLabel" trigger="hover">
@@ -128,6 +129,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   border-bottom: 1px solid var(--border);
 }
 .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mobile-brand { display: none; font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
 .greeting { font-size: 15px; font-weight: 600; white-space: nowrap; }
 .stats-chip, .mode-chip {
   font-size: 12px; color: var(--text-3);
@@ -158,10 +160,16 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 @media (max-width: 768px) {
-  .header { padding: 0 16px; }
-  .greeting, .stats-chip { display: none; }
-  .search { width: auto; flex: 1; }
+  .header { padding: 0 12px; gap: 8px; }
+  .left { gap: 8px; }
+  .right { gap: 8px; flex: 1; min-width: 0; }
+  .greeting, .stats-chip, .mode-chip, .meta-chip, .result-chip { display: none; }
+  .mobile-brand { display: inline-block; }
+  .search { width: auto; flex: 1; min-width: 0; }
   .mobile-menu-btn { display: inline-flex; }
+}
+@media (max-width: 350px) {
+  .mobile-brand { display: none; }
 }
 @media (min-width: 769px) {
   .mobile-menu-btn { display: none; }
