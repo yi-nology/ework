@@ -2,12 +2,13 @@ name: web build deploy
 on:
   push:
     branches:
+      - main
       - zy
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout zy 🛎️
+      - name: checkout 🛎️
         uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -19,6 +20,6 @@ jobs:
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: master
+          publish_branch: gh-pages
           publish_dir: ./dist
           commit_message: auto deploy
