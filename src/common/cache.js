@@ -41,11 +41,11 @@ function readLocalValue (key) {
 }
 
 function writeLocalValue (key, value) {
-  try { localStorage.setItem(key, value) } catch {}
+  try { localStorage.setItem(key, value) } catch { /* 禁用存储时仅保留当前页面的选择 */ }
 }
 
 function removeLocalValue (key) {
-  try { localStorage.removeItem(key) } catch {}
+  try { localStorage.removeItem(key) } catch { /* 浏览器可能禁止访问本地存储 */ }
 }
 
 function insertArray (arr, val, compare, maxLen) {
@@ -169,7 +169,7 @@ export function loadRbSettings () {
 }
 
 export function saveRbSettings (settings) {
-  Cookies.set(RB_SETTINGS_KEY, settings)
+  Cookies.set(RB_SETTINGS_KEY, JSON.stringify(settings))
 }
 
 export function removeRbSettings () {
@@ -189,7 +189,7 @@ export function loadTheme () {
   // 没有手动选择时跟随系统主题
   try {
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
-  } catch {}
+  } catch { /* 无法读取系统主题时使用浅色 */ }
   return 'light'
 }
 
